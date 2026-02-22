@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>贪吃蛇</title>
   <style>
     * {
@@ -18,14 +18,16 @@
       align-items: center;
       justify-content: center;
       min-height: 100vh;
+      padding: 12px 0 20px;
       font-family: 'Segoe UI', sans-serif;
       color: #eee;
       user-select: none;
+      touch-action: none;
     }
 
     h1 {
-      font-size: 2.4rem;
-      margin-bottom: 12px;
+      font-size: 2rem;
+      margin-bottom: 10px;
       letter-spacing: 4px;
       color: #4ecca3;
       text-shadow: 0 0 20px #4ecca355;
@@ -33,16 +35,16 @@
 
     #scoreboard {
       display: flex;
-      gap: 40px;
-      margin-bottom: 16px;
-      font-size: 1rem;
+      gap: 24px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
       color: #aaa;
     }
 
     #scoreboard span {
       color: #fff;
       font-weight: bold;
-      font-size: 1.15rem;
+      font-size: 1rem;
     }
 
     #game-container {
@@ -55,6 +57,7 @@
       border-radius: 6px;
       box-shadow: 0 0 30px #4ecca340;
       background: #0f3460;
+      touch-action: none;
     }
 
     #overlay {
@@ -66,21 +69,23 @@
       justify-content: center;
       background: rgba(15, 52, 96, 0.88);
       border-radius: 6px;
-      gap: 18px;
+      gap: 16px;
     }
 
     #overlay h2 {
-      font-size: 2rem;
+      font-size: 1.8rem;
       color: #e94560;
     }
 
     #overlay p {
-      font-size: 1rem;
+      font-size: 0.9rem;
       color: #ccc;
+      text-align: center;
+      padding: 0 20px;
     }
 
     #overlay .final-score {
-      font-size: 1.3rem;
+      font-size: 1.2rem;
       color: #4ecca3;
     }
 
@@ -94,24 +99,16 @@
       cursor: pointer;
       font-weight: bold;
       letter-spacing: 1px;
-      transition: background 0.2s, transform 0.1s;
+      transition: background 0.2s;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    button:hover {
-      background: #38b2a0;
-      transform: scale(1.04);
-    }
-
-    #controls {
-      margin-top: 14px;
-      font-size: 0.82rem;
-      color: #666;
-      text-align: center;
-      line-height: 1.7;
+    button:active {
+      transform: scale(0.96);
     }
 
     #level-select {
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       display: flex;
       gap: 10px;
       align-items: center;
@@ -132,6 +129,50 @@
       cursor: pointer;
       outline: none;
     }
+
+    /* On-screen D-pad */
+    #dpad {
+      margin-top: 16px;
+      display: grid;
+      grid-template-areas:
+        ". up ."
+        "left pause right"
+        ". down .";
+      gap: 8px;
+    }
+
+    .dpad-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      background: rgba(78, 204, 163, 0.12);
+      border: 2px solid #4ecca3;
+      color: #4ecca3;
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.1s;
+    }
+
+    .dpad-btn:active {
+      background: rgba(78, 204, 163, 0.4);
+    }
+
+    #btn-up    { grid-area: up; }
+    #btn-down  { grid-area: down; }
+    #btn-left  { grid-area: left; }
+    #btn-right { grid-area: right; }
+    #btn-pause { grid-area: pause; font-size: 1.2rem; }
+
+    #controls {
+      margin-top: 12px;
+      font-size: 0.72rem;
+      color: #555;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -139,7 +180,7 @@
 
   <div id="scoreboard">
     <div>得分：<span id="score">0</span></div>
-    <div>最高分：<span id="best">0</span></div>
+    <div>最高：<span id="best">0</span></div>
     <div>关卡：<span id="level-display">1</span></div>
   </div>
 
@@ -154,36 +195,47 @@
   </div>
 
   <div id="game-container">
-    <canvas id="canvas" width="400" height="400"></canvas>
-
+    <canvas id="canvas"></canvas>
     <div id="overlay">
       <h2 id="overlay-title">贪吃蛇</h2>
-      <p id="overlay-sub">用方向键或 WASD 控制蛇的移动</p>
+      <p id="overlay-sub">滑动屏幕或点击方向键控制蛇</p>
       <p class="final-score" id="final-score" style="display:none"></p>
       <button id="start-btn">开始游戏</button>
     </div>
   </div>
 
-  <div id="controls">
-    ↑ ↓ ← → 或 W A S D 控制方向 &nbsp;|&nbsp; P 暂停 / 继续
+  <!-- Mobile D-pad -->
+  <div id="dpad">
+    <div class="dpad-btn" id="btn-up">▲</div>
+    <div class="dpad-btn" id="btn-left">◀</div>
+    <div class="dpad-btn" id="btn-pause">⏸</div>
+    <div class="dpad-btn" id="btn-right">▶</div>
+    <div class="dpad-btn" id="btn-down">▼</div>
   </div>
+
+  <div id="controls">键盘：方向键 / WASD &nbsp;|&nbsp; 触屏：滑动画面或点方向键</div>
 
   <script>
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d');
 
+    // Responsive: fit to screen width on mobile
+    const SIZE = Math.min(400, window.innerWidth - 24);
+    canvas.width = SIZE;
+    canvas.height = SIZE;
+
     const COLS = 20;
     const ROWS = 20;
-    const CELL = canvas.width / COLS; // 20px
+    const CELL = SIZE / COLS;
 
-    const scoreEl = document.getElementById('score');
-    const bestEl = document.getElementById('best');
-    const levelEl = document.getElementById('level-display');
-    const overlay = document.getElementById('overlay');
+    const scoreEl     = document.getElementById('score');
+    const bestEl      = document.getElementById('best');
+    const levelEl     = document.getElementById('level-display');
+    const overlay     = document.getElementById('overlay');
     const overlayTitle = document.getElementById('overlay-title');
-    const overlaySub = document.getElementById('overlay-sub');
+    const overlaySub  = document.getElementById('overlay-sub');
     const finalScoreEl = document.getElementById('final-score');
-    const startBtn = document.getElementById('start-btn');
+    const startBtn    = document.getElementById('start-btn');
     const speedSelect = document.getElementById('speed-select');
 
     let snake, dir, nextDir, food, score, best, level;
@@ -233,11 +285,9 @@
       dir = nextDir;
       const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
 
-      // Wall collision
       if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
         return gameOver();
       }
-      // Self collision
       if (snake.some(s => s.x === head.x && s.y === head.y)) {
         return gameOver();
       }
@@ -252,7 +302,6 @@
           bestEl.textContent = best;
           localStorage.setItem('snake_best', best);
         }
-        // Level up every 5 foods
         if (score % (50 * level) === 0) {
           level++;
           levelEl.textContent = level;
@@ -268,7 +317,6 @@
     }
 
     function draw() {
-      // Background
       ctx.fillStyle = '#0f3460';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -288,7 +336,7 @@
         ctx.stroke();
       }
 
-      // Food — glowing circle
+      // Food
       const fx = food.x * CELL + CELL / 2;
       const fy = food.y * CELL + CELL / 2;
       const grad = ctx.createRadialGradient(fx, fy, 1, fx, fy, CELL * 0.45);
@@ -306,13 +354,11 @@
       snake.forEach((seg, i) => {
         const x = seg.x * CELL;
         const y = seg.y * CELL;
-        const pad = 1;
-        const r = 4;
+        const pad = 1, r = 4;
         const w = CELL - pad * 2;
         const h = CELL - pad * 2;
 
         if (i === 0) {
-          // Head — brighter
           ctx.fillStyle = '#4ecca3';
           ctx.shadowColor = '#4ecca3';
           ctx.shadowBlur = 10;
@@ -322,7 +368,6 @@
           ctx.shadowBlur = 0;
         }
 
-        // Rounded rect
         ctx.beginPath();
         ctx.moveTo(x + pad + r, y + pad);
         ctx.lineTo(x + pad + w - r, y + pad);
@@ -338,16 +383,13 @@
       });
 
       ctx.shadowBlur = 0;
-
-      // Eyes on head
       drawEyes();
 
-      // Pause indicator
       if (paused) {
         ctx.fillStyle = 'rgba(0,0,0,0.45)';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = '#fff';
-        ctx.font = 'bold 28px Segoe UI';
+        ctx.font = `bold ${Math.round(SIZE * 0.07)}px Segoe UI`;
         ctx.textAlign = 'center';
         ctx.fillText('⏸ 已暂停', canvas.width / 2, canvas.height / 2);
         ctx.textAlign = 'left';
@@ -358,25 +400,13 @@
       const h = snake[0];
       const cx = h.x * CELL + CELL / 2;
       const cy = h.y * CELL + CELL / 2;
-
-      // Offset eyes based on direction
+      const r = 2.5, offset = CELL * 0.18;
       let ex1, ey1, ex2, ey2;
-      const r = 2.5;
-      const offset = CELL * 0.18;
 
-      if (dir.x === 1) {       // right
-        ex1 = cx + offset; ey1 = cy - offset;
-        ex2 = cx + offset; ey2 = cy + offset;
-      } else if (dir.x === -1) { // left
-        ex1 = cx - offset; ey1 = cy - offset;
-        ex2 = cx - offset; ey2 = cy + offset;
-      } else if (dir.y === -1) { // up
-        ex1 = cx - offset; ey1 = cy - offset;
-        ex2 = cx + offset; ey2 = cy - offset;
-      } else {                   // down
-        ex1 = cx - offset; ey1 = cy + offset;
-        ex2 = cx + offset; ey2 = cy + offset;
-      }
+      if (dir.x === 1)       { ex1 = cx + offset; ey1 = cy - offset; ex2 = cx + offset; ey2 = cy + offset; }
+      else if (dir.x === -1) { ex1 = cx - offset; ey1 = cy - offset; ex2 = cx - offset; ey2 = cy + offset; }
+      else if (dir.y === -1) { ex1 = cx - offset; ey1 = cy - offset; ex2 = cx + offset; ey2 = cy - offset; }
+      else                   { ex1 = cx - offset; ey1 = cy + offset; ex2 = cx + offset; ey2 = cy + offset; }
 
       ctx.fillStyle = '#1a1a2e';
       ctx.beginPath(); ctx.arc(ex1, ey1, r, 0, Math.PI * 2); ctx.fill();
@@ -395,10 +425,16 @@
       startBtn.textContent = '再来一局';
     }
 
-    // Input
+    function togglePause() {
+      if (running) {
+        paused = !paused;
+        if (!paused) draw();
+      }
+    }
+
+    // ── Keyboard ──────────────────────────────────────
     document.addEventListener('keydown', e => {
       if (!running && e.key !== 'p' && e.key !== 'P') return;
-
       switch (e.key) {
         case 'ArrowUp':    case 'w': case 'W':
           if (dir.y !== 1)  nextDir = { x: 0, y: -1 }; break;
@@ -409,21 +445,56 @@
         case 'ArrowRight': case 'd': case 'D':
           if (dir.x !== -1) nextDir = { x: 1, y: 0 };  break;
         case 'p': case 'P':
-          if (running) { paused = !paused; if (!paused) draw(); } break;
+          togglePause(); break;
       }
-      // Prevent page scroll
       if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
         e.preventDefault();
       }
     });
 
+    // ── D-pad buttons ─────────────────────────────────
+    function bindBtn(id, action) {
+      const el = document.getElementById(id);
+      el.addEventListener('touchstart', e => { e.preventDefault(); action(); }, { passive: false });
+      el.addEventListener('mousedown', action);
+    }
+
+    bindBtn('btn-up',    () => { if (running && dir.y !== 1)  nextDir = { x: 0, y: -1 }; });
+    bindBtn('btn-down',  () => { if (running && dir.y !== -1) nextDir = { x: 0, y: 1 };  });
+    bindBtn('btn-left',  () => { if (running && dir.x !== 1)  nextDir = { x: -1, y: 0 }; });
+    bindBtn('btn-right', () => { if (running && dir.x !== -1) nextDir = { x: 1, y: 0 };  });
+    bindBtn('btn-pause', togglePause);
+
+    // ── Swipe on canvas ───────────────────────────────
+    let touchStartX = 0, touchStartY = 0;
+
+    canvas.addEventListener('touchstart', e => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      e.preventDefault();
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', e => {
+      if (!running) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; // ignore tap
+
+      if (Math.abs(dx) > Math.abs(dy)) {
+        if (dx > 0 && dir.x !== -1) nextDir = { x: 1,  y: 0 };
+        else if (dx < 0 && dir.x !== 1) nextDir = { x: -1, y: 0 };
+      } else {
+        if (dy > 0 && dir.y !== -1) nextDir = { x: 0, y: 1  };
+        else if (dy < 0 && dir.y !== 1) nextDir = { x: 0, y: -1 };
+      }
+      e.preventDefault();
+    }, { passive: false });
+
     startBtn.addEventListener('click', init);
 
-    // Restore best score
     best = parseInt(localStorage.getItem('snake_best') || '0');
     bestEl.textContent = best;
 
-    // Initial draw
     ctx.fillStyle = '#0f3460';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   </script>
