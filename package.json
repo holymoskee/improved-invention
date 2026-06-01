@@ -1,0 +1,10 @@
+{
+  "name": "fullstack-demo-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Single-page full-stack demo: title, image, video, form (stored via API) and an interactive button.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  }
+}
