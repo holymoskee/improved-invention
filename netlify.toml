@@ -1,0 +1,13 @@
+# Netlify deployment config (optional alternative to Vercel).
+# Static files are served from the repo root; the API is a Netlify Function
+# that we expose under the same /api/submissions path the frontend calls.
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/submissions"
+  to = "/.netlify/functions/submissions"
+  status = 200
+  force = true
