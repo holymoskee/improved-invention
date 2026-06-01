@@ -9,14 +9,11 @@
 - ✨ 一个点击有即时反馈的交互按钮
 - 📜 一个把后端数据**读回并显示**在页面上的列表
 
-> 附带一个贪吃蛇小游戏，访问 `/snake.html`。
-
 ## 目录结构
 
 ```
 .
 ├── index.html                     # 前端单页（主页）
-├── snake.html                     # 贪吃蛇小游戏（附带）
 ├── api/
 │   └── submissions.js             # 后端 API（Vercel Serverless Function）
 ├── netlify/
