@@ -1,240 +1,247 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>全栈示例小应用</title>
-  <style>
-    :root {
-      --bg: #0f1226;
-      --card: #1b1f3b;
-      --accent: #6c8cff;
-      --accent-2: #21d4a4;
-      --text: #e8eaf6;
-      --muted: #9aa0c7;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: radial-gradient(1200px 600px at 20% -10%, #23284f 0%, var(--bg) 55%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 24px 16px 64px;
-    }
-    .wrap { max-width: 760px; margin: 0 auto; }
-    header { text-align: center; margin-bottom: 28px; }
-    header h1 { font-size: 28px; letter-spacing: .5px; }
-    header p { color: var(--muted); margin-top: 8px; font-size: 14px; }
-    .card {
-      background: var(--card);
-      border: 1px solid rgba(255,255,255,.06);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 30px rgba(0,0,0,.25);
-    }
-    .card h2 { font-size: 16px; margin-bottom: 14px; color: var(--accent); }
-    img.media, video.media {
-      width: 100%;
-      border-radius: 12px;
-      display: block;
-      background: #000;
-    }
-    .row { display: flex; gap: 12px; flex-wrap: wrap; }
-    label { display: block; font-size: 13px; color: var(--muted); margin: 0 0 6px; }
-    input, textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,.12);
-      background: #11142b;
-      color: var(--text);
-      font-size: 15px;
-      outline: none;
-    }
-    input:focus, textarea:focus { border-color: var(--accent); }
-    textarea { resize: vertical; min-height: 70px; }
-    .field { margin-bottom: 14px; }
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 10px;
-      padding: 12px 18px;
-      font-size: 15px;
-      font-weight: 600;
-      color: #fff;
-      transition: transform .08s ease, filter .15s ease;
-    }
-    button:active { transform: translateY(1px) scale(.99); }
-    .btn-primary { background: linear-gradient(135deg, var(--accent), #8a6cff); }
-    .btn-fun { background: linear-gradient(135deg, var(--accent-2), #1aa);  }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
-    #funOut { margin-top: 12px; font-size: 18px; min-height: 26px; }
-    ul.list { list-style: none; }
-    ul.list li {
-      padding: 12px 14px;
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 10px;
-      margin-bottom: 10px;
-      background: #151935;
-    }
-    ul.list li .name { font-weight: 600; color: var(--accent); }
-    ul.list li .msg { margin-top: 4px; }
-    ul.list li .time { font-size: 11px; color: var(--muted); margin-top: 6px; }
-    .empty { color: var(--muted); font-size: 14px; }
-    .status { font-size: 13px; margin-top: 10px; min-height: 18px; }
-    .status.ok { color: var(--accent-2); }
-    .status.err { color: #ff7b7b; }
-    .badge {
-      display: inline-block; font-size: 11px; color: var(--muted);
-      border: 1px solid rgba(255,255,255,.12); padding: 2px 8px; border-radius: 999px;
-    }
-    a.link { color: var(--accent); }
-    footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <header>
-      <h1>全栈示例小应用 🚀</h1>
-      <p>标题 · 图片 · 视频 · 表单（存储 + 回显）· 交互按钮 —— 一个页面全有了。</p>
-    </header>
-
-    <!-- 图片 -->
-    <section class="card">
-      <h2>① 一张图片</h2>
-      <img class="media" alt="占位图片"
-           src="https://picsum.photos/760/300"
-           onerror="this.src='https://placehold.co/760x300?text=Placeholder+Image'" />
-    </section>
-
-    <!-- 视频 -->
-    <section class="card">
-      <h2>② 一个可播放的视频</h2>
-      <video class="media" controls playsinline preload="metadata"
-             poster="https://placehold.co/760x420?text=Video">
-        <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4" />
-        你的浏览器不支持 video 标签。
-      </video>
-      <p class="hint">公开占位视频：Big Buck Bunny（Google 公共测试素材）。</p>
-    </section>
-
-    <!-- 交互按钮 -->
-    <section class="card">
-      <h2>③ 点击有反馈的交互按钮</h2>
-      <button class="btn-fun" id="funBtn" type="button">点我一下 ✨</button>
-      <div id="funOut"></div>
-    </section>
-
-    <!-- 表单 -->
-    <section class="card">
-      <h2>④ 表单（提交后存到后端）</h2>
-      <form id="form">
-        <div class="field">
-          <label for="name">名字</label>
-          <input id="name" name="name" type="text" placeholder="比如：小明" autocomplete="off" />
-        </div>
-        <div class="field">
-          <label for="message">留言</label>
-          <textarea id="message" name="message" placeholder="随便写点什么……"></textarea>
-        </div>
-        <button class="btn-primary" type="submit" id="submitBtn">提交</button>
-        <div class="status" id="status"></div>
-      </form>
-    </section>
-
-    <!-- 回显列表 -->
-    <section class="card">
-      <h2>⑤ 已提交的数据（从后端读回） <span class="badge" id="storageBadge">storage: …</span></h2>
-      <ul class="list" id="list"><li class="empty">加载中…</li></ul>
-      <button class="btn-primary" id="reloadBtn" type="button" style="background:#2a2f55">刷新列表</button>
-    </section>
-
-    <footer>
-      一个用于功能测试的全栈示例应用 · 前端 + API + 存储
-    </footer>
-  </div>
-
-  <script>
-    const API = '/api/submissions';
-    const $ = (id) => document.getElementById(id);
-
-    // ③ 交互按钮：点击有即时反馈
-    const emojis = ['🎉', '🌟', '🔥', '🍀', '🚀', '💡', '🎈', '🦄'];
-    let clicks = 0;
-    $('funBtn').addEventListener('click', () => {
-      clicks++;
-      const e = emojis[Math.floor(Math.random() * emojis.length)];
-      $('funOut').textContent = `${e} 你已经点击了 ${clicks} 次！`;
-    });
-
-    // ④ 表单提交
-    $('form').addEventListener('submit', async (ev) => {
-      ev.preventDefault();
-      const status = $('status');
-      const btn = $('submitBtn');
-      const name = $('name').value.trim();
-      const message = $('message').value.trim();
-      if (!name && !message) {
-        status.className = 'status err';
-        status.textContent = '请至少填写名字或留言。';
-        return;
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>2026 世界杯预测器 ⚽</title>
+    <style>
+      :root {
+        --bg: #0c1424;
+        --panel: #131e33;
+        --panel2: #1a2842;
+        --line: #25344f;
+        --txt: #e8eef9;
+        --muted: #8aa0c2;
+        --accent: #19c37d;
+        --accent2: #4f9cff;
+        --home: #4f9cff;
+        --draw: #8aa0c2;
+        --away: #ff6b6b;
       }
-      btn.disabled = true;
-      status.className = 'status';
-      status.textContent = '提交中…';
-      try {
-        const res = await fetch(API, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, message }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
-        status.className = 'status ok';
-        status.textContent = '提交成功！已存到后端。';
-        $('name').value = '';
-        $('message').value = '';
-        await loadList();
-      } catch (err) {
-        status.className = 'status err';
-        status.textContent = '提交失败：' + err.message;
-      } finally {
-        btn.disabled = false;
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Microsoft YaHei", sans-serif;
+        background: radial-gradient(1200px 600px at 70% -10%, #16335c 0%, var(--bg) 55%);
+        color: var(--txt);
+        line-height: 1.55;
       }
-    });
+      .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+      header.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 6px; }
+      h1 { font-size: 26px; margin: 0; letter-spacing: 0.5px; }
+      .sub { color: var(--muted); font-size: 14px; margin: 2px 0 18px; }
+      .status { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+      .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+      @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(25,195,125,.5);} 70%{ box-shadow:0 0 0 8px rgba(25,195,125,0);} 100%{ box-shadow:0 0 0 0 rgba(25,195,125,0);} }
+      button {
+        font: inherit; color: var(--txt); background: var(--panel2);
+        border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; transition: 0.15s;
+      }
+      button:hover { border-color: var(--accent2); }
+      .note {
+        background: rgba(255,176,32,.08); border: 1px solid rgba(255,176,32,.35);
+        color: #ffd27a; border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-bottom: 22px;
+      }
+      .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 8px; margin-bottom: 22px; }
+      .card h2 { font-size: 17px; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .card h2 .tag { font-size: 12px; color: var(--muted); font-weight: 400; }
 
-    // ⑤ 从后端读回并渲染
-    async function loadList() {
-      const list = $('list');
-      try {
-        const res = await fetch(API, { cache: 'no-store' });
-        const data = await res.json();
-        if (data.storage) $('storageBadge').textContent = 'storage: ' + data.storage;
-        const items = (data.items || []).slice().reverse();
-        if (!items.length) {
-          list.innerHTML = '<li class="empty">还没有数据，提交一条试试。</li>';
+      .champ-row { display: grid; grid-template-columns: 26px 110px 1fr 56px; align-items: center; gap: 10px; padding: 5px 0; }
+      .champ-row .rk { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; font-size: 13px; }
+      .champ-row .nm { font-weight: 600; }
+      .bar { height: 12px; background: var(--panel2); border-radius: 6px; overflow: hidden; }
+      .bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 6px; }
+      .champ-row .pc { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+      .subbar { font-size: 12px; color: var(--muted); }
+
+      .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+      .filters button.active { background: var(--accent); border-color: var(--accent); color: #062012; font-weight: 700; }
+      .match { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; background: var(--panel2); }
+      .match .meta { font-size: 12px; color: var(--muted); display: flex; gap: 10px; margin-bottom: 8px; }
+      .match .teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; font-weight: 600; }
+      .match .teams .t-away { text-align: right; }
+      .match .vs { color: var(--muted); font-size: 12px; font-weight: 400; }
+      .wdl { display: flex; height: 22px; border-radius: 6px; overflow: hidden; margin: 10px 0 4px; font-size: 11px; }
+      .wdl > div { display: flex; align-items: center; justify-content: center; color: #06101f; font-weight: 700; min-width: 0; }
+      .wdl .w { background: var(--home); }
+      .wdl .d { background: var(--draw); }
+      .wdl .l { background: var(--away); color: #fff; }
+      .wdl-legend { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+      .why { margin-top: 10px; }
+      .why button { font-size: 13px; padding: 5px 12px; }
+      .reason { margin-top: 10px; padding: 11px 13px; border-left: 3px solid var(--accent); background: rgba(25,195,125,.07); border-radius: 0 8px 8px 0; font-size: 14px; }
+      .reason .src { display: block; margin-top: 6px; font-size: 11px; color: var(--muted); }
+      .skeleton { color: var(--muted); font-size: 13px; }
+      .err { color: var(--away); }
+      footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 30px; }
+      code { background: rgba(255,255,255,.07); padding: 1px 5px; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <h1>⚽ 2026 世界杯预测器</h1>
+        <div class="status">
+          <span class="dot"></span>
+          <span id="status">加载中…</span>
+          <button id="refresh">刷新</button>
+        </div>
+      </header>
+      <p class="sub">
+        基于球队实力评分的<strong>蒙特卡洛模拟</strong>给出夺冠 / 出线概率，逐场比赛由
+        <strong>Claude</strong> 实时生成「为什么这样预测」的理由。页面每 60 秒自动刷新。
+      </p>
+
+      <div class="note" id="dataNote"></div>
+
+      <section class="card">
+        <h2>🏆 夺冠概率 <span class="tag" id="champTag"></span></h2>
+        <div id="champions"><div class="skeleton">计算中…</div></div>
+      </section>
+
+      <section class="card">
+        <h2>📅 比赛预测 <span class="tag">点「查看理由」让 Claude 解读</span></h2>
+        <div class="filters" id="filters">
+          <button data-f="upcoming" class="active">未来比赛</button>
+          <button data-f="all">全部小组赛</button>
+        </div>
+        <div id="matches"><div class="skeleton">加载中…</div></div>
+      </section>
+
+      <footer>
+        预测模型与解读均为程序自动生成，仅供娱乐参考 · 数据可在 <code>lib/data.mjs</code> 中编辑更新
+      </footer>
+    </div>
+
+    <script>
+      const $ = (s) => document.querySelector(s);
+      const pct = (x) => Math.round(x * 100);
+      const state = { data: null, filter: "upcoming" };
+      const reasonCache = new Map();
+
+      async function load() {
+        $("#status").textContent = "更新中…";
+        try {
+          const r = await fetch("/api/predict", { cache: "no-store" });
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          state.data = await r.json();
+          render();
+          const t = new Date(state.data.generatedAt);
+          $("#status").textContent = "已更新 " + t.toLocaleTimeString("zh-CN");
+        } catch (e) {
+          $("#status").innerHTML = '<span class="err">更新失败</span>';
+          $("#champions").innerHTML =
+            '<div class="err">无法获取预测数据：' + e.message +
+            "。本地预览请用 <code>npx vercel dev</code> 启动后端。</div>";
+        }
+      }
+
+      function render() {
+        const d = state.data;
+        $("#dataNote").textContent = "ℹ️ " + d.tournament.dataNote;
+        $("#champTag").textContent =
+          d.iterations.toLocaleString() + " 次模拟 · 共 " + d.teams.length + " 队";
+        renderChampions(d.teams);
+        renderMatches();
+      }
+
+      function renderChampions(teams) {
+        const top = teams.slice(0, 16);
+        const max = top[0].championPct || 1;
+        $("#champions").innerHTML = top
+          .map((t, i) => {
+            const w = Math.max(2, (t.championPct / max) * 100);
+            return `<div class="champ-row">
+              <div class="rk">${i + 1}</div>
+              <div>
+                <div class="nm">${t.name}</div>
+                <div class="subbar">出线 ${pct(t.advancePct)}% · 四强 ${pct(t.semiPct)}%</div>
+              </div>
+              <div class="bar"><span style="width:${w}%"></span></div>
+              <div class="pc">${(t.championPct * 100).toFixed(1)}%</div>
+            </div>`;
+          })
+          .join("");
+      }
+
+      function renderMatches() {
+        const d = state.data;
+        const asOf = d.tournament.asOf;
+        let list = d.fixtures;
+        if (state.filter === "upcoming") list = list.filter((m) => m.date >= asOf);
+        if (!list.length) {
+          $("#matches").innerHTML = '<div class="skeleton">没有符合条件的比赛。</div>';
           return;
         }
-        list.innerHTML = items.map((it) => `
-          <li>
-            <div class="name">${escapeHtml(it.name || '(匿名)')}</div>
-            ${it.message ? `<div class="msg">${escapeHtml(it.message)}</div>` : ''}
-            <div class="time">${new Date(it.createdAt).toLocaleString()}</div>
-          </li>`).join('');
-      } catch (err) {
-        list.innerHTML = '<li class="empty">读取失败：' + escapeHtml(err.message) + '</li>';
+        $("#matches").innerHTML = list.slice(0, 200).map(matchCard).join("");
+        document.querySelectorAll(".why button").forEach((b) => {
+          b.addEventListener("click", () => loadReason(b.dataset.home, b.dataset.away, b));
+        });
       }
-    }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, (c) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[c]));
-    }
+      function matchCard(m) {
+        const h = pct(m.probs.home), dr = pct(m.probs.draw), a = pct(m.probs.away);
+        const id = `${m.home}__${m.away}`;
+        const cached = reasonCache.get(id);
+        return `<div class="match">
+          <div class="meta"><span>${m.date}</span><span>${m.group} 组 · 第 ${m.matchday} 轮</span></div>
+          <div class="teams">
+            <div class="t-home">${m.home}</div>
+            <div class="vs">vs</div>
+            <div class="t-away">${m.away}</div>
+          </div>
+          <div class="wdl">
+            <div class="w" style="width:${h}%" title="${m.home} 胜">${h >= 8 ? h + "%" : ""}</div>
+            <div class="d" style="width:${dr}%" title="平局">${dr >= 8 ? dr + "%" : ""}</div>
+            <div class="l" style="width:${a}%" title="${m.away} 胜">${a >= 8 ? a + "%" : ""}</div>
+          </div>
+          <div class="wdl-legend"><span>${m.home} 胜</span><span>平</span><span>${m.away} 胜</span></div>
+          <div class="why">
+            <button data-home="${m.home}" data-away="${m.away}">${cached ? "🔄 重新解读" : "💬 查看理由"}</button>
+            <div class="reason-slot">${cached ? reasonHtml(cached) : ""}</div>
+          </div>
+        </div>`;
+      }
 
-    $('reloadBtn').addEventListener('click', loadList);
-    loadList();
-  </script>
-</body>
+      function reasonHtml(r) {
+        const tag = r.source === "claude" ? "由 Claude 生成" : "由统计模型生成（未配置 API Key）";
+        return `<div class="reason">${r.reasoning}<span class="src">— ${tag}</span></div>`;
+      }
+
+      async function loadReason(home, away, btn) {
+        const slot = btn.parentElement.querySelector(".reason-slot");
+        slot.innerHTML = '<div class="reason skeleton">Claude 正在分析…</div>';
+        btn.disabled = true;
+        try {
+          const r = await fetch(
+            `/api/reasoning?home=${encodeURIComponent(home)}&away=${encodeURIComponent(away)}`,
+            { cache: "no-store" }
+          );
+          const j = await r.json();
+          if (!r.ok) throw new Error(j.error || "HTTP " + r.status);
+          reasonCache.set(`${home}__${away}`, j);
+          slot.innerHTML = reasonHtml(j);
+          btn.textContent = "🔄 重新解读";
+        } catch (e) {
+          slot.innerHTML = '<div class="reason err">解读失败：' + e.message + "</div>";
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      $("#refresh").addEventListener("click", load);
+      $("#filters").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-f]");
+        if (!b) return;
+        state.filter = b.dataset.f;
+        document.querySelectorAll("#filters button").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        renderMatches();
+      });
+
+      load();
+      setInterval(load, 60000); // 实时：每 60 秒自动刷新
+    </script>
+  </body>
 </html>
