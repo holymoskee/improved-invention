@@ -1,10 +1,13 @@
 {
-  "name": "fullstack-demo-app",
+  "name": "world-cup-2026-predictor",
   "version": "1.0.0",
   "private": true,
-  "description": "Single-page full-stack demo: title, image, video, form (stored via API) and an interactive button.",
+  "description": "2026 世界杯预测器：基于评分的蒙特卡洛模型给出夺冠/出线概率，并用 Claude 实时生成每场比赛的预测理由。",
   "type": "module",
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.104.1"
   }
 }

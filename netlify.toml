@@ -1,13 +1,18 @@
-# Netlify deployment config (optional alternative to Vercel).
-# Static files are served from the repo root; the API is a Netlify Function
-# that we expose under the same /api/submissions path the frontend calls.
+# Netlify 部署配置（Vercel 的备选方案）。
+# 静态文件从仓库根目录发布；API 是 Netlify Functions，重定向到 /api/* 路径。
 
 [build]
   publish = "."
   functions = "netlify/functions"
 
 [[redirects]]
-  from = "/api/submissions"
-  to = "/.netlify/functions/submissions"
+  from = "/api/predict"
+  to = "/.netlify/functions/predict"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/reasoning"
+  to = "/.netlify/functions/reasoning"
   status = 200
   force = true
